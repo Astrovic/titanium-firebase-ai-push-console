@@ -1,0 +1,26 @@
+# Disattiva il tracciamento del file delle password
+.env
+
+# Escludi le librerie di Node (pesanti e scaricabili da internet)
+node_modules/
+
+# Escludi le chiavi private di Firebase per i progetti iOS e Android
+firebase-android.json
+firebase-ios.json
+
+# Escludi il database con le notifiche
+notifiche.db
+
+# Escludi eventuali file di log o file temporanei del Mac
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+
+# Escludi eventuali chiavi SSH o certificati che potresti dimenticare nella cartella
+*.pem
+*.key
+*.pub
+
+# Escludi info private
+INFO_PRIVATE.md

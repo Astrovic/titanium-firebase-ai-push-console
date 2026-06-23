@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Push Notification Manager</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .preview-phone { width: 320px; height: 160px; background: #1e1e1e; border-radius: 16px; color: white; padding: 16px; font-family: sans-serif; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans">
+
+    <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-10 shadow-md">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-amber-400 flex items-center gap-2">🔥 Firebase AI Multi-Console</h1>
+            <span class="text-xs bg-slate-700 px-2 py-1 rounded text-slate-400">Progetti Unificati • Multi-Account</span>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                <h2 class="text-base font-semibold text-amber-400 mb-3">🤖 Assistente AI Gemini</h2>
+                <div class="space-y-2">
+                    <textarea id="aiIdea" oninput="autoResize(this)" placeholder="Es. Spiega a Gemini l'idea del messaggio, descrivendo il contesto in quante righe vuoi. L'AI formatterà tutto per te..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-amber-400 min-h-[60px] resize-y transition-all"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="generaVariantiAI()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-5 py-2 text-sm rounded-lg shadow transition">Genera Opzioni</button>
+                    </div>
+                </div>
+                <div id="aiSuggestionsBox" class="mt-4 grid grid-cols-1 gap-2 hidden"></div>
+            </div>
+
+            <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                    <h2 id="formTitoloStato" class="text-base font-semibold text-slate-200">📦 Nuova Notifica Multi-Piattaforma</h2>
+                    <div class="flex items-center gap-2">
+                        <div class="flex bg-slate-900 p-0.5 rounded-lg border border-slate-700 text-xs font-medium">
+                            <button id="tabVisuale" onclick="switchFormTab('visual')" class="px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition">Visuale</button>
+                            <button id="tabJson" onclick="switchFormTab('json')" class="px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">JSON Avanzato</button>
+                        </div>
+                        <button id="btnAnnullaModifica" onclick="resetFormStato()" class="text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1 rounded hidden text-slate-300">Annulla Modifica</button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2 font-semibold">1. Canali / Piattaforme Target (Invia a uno o entrambi gli account Google)</label>
+                        <div class="flex gap-6 bg-slate-900 p-2.5 rounded-lg border border-slate-700">
+                            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer text-slate-200">
+                                <input type="checkbox" value="ios" class="platform-check w-4 h-4 accent-amber-400" checked> 🍏 Apple iOS
+                            </label>
+                            <label class="flex items-center gap-2 text-sm font-medium cursor-pointer text-slate-200">
+                                <input type="checkbox" value="android" class="platform-check w-4 h-4 accent-amber-400" checked> 🤖 Google Android
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-2 font-semibold">2. Identificativo App / Prefisso Topic</label>
+                        <input type="text" id="notifTopicPrefix" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-sm text-white accent-amber-400 focus:border-amber-400 focus:outline-none" placeholder="Es. BigDays, FitnessApp, CookingPro" value="BigDays">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-slate-400 mb-2 font-semibold">3. Localizzazione Lingue ({Prefisso Topic}_{lang})</label>
+                    <div class="flex flex-wrap gap-3 bg-slate-900 p-3 rounded-lg border border-slate-700">
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="it" class="lang-check accent-amber-400" checked> IT</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="de" class="lang-check accent-amber-400" checked> DE</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="en" class="lang-check accent-amber-400" checked> EN</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="es" class="lang-check accent-amber-400" checked> ES</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="fi" class="lang-check accent-amber-400" checked> FI</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="fr" class="lang-check accent-amber-400" checked> FR</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="ja" class="lang-check accent-amber-400" checked> JA</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="no" class="lang-check accent-amber-400" checked> NO</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="pt" class="lang-check accent-amber-400" checked> PT</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="ru" class="lang-check accent-amber-400" checked> RU</label>
+                        <label class="flex items-center gap-1.5 text-sm"><input type="checkbox" value="zh" class="lang-check accent-amber-400" checked> ZH</label>
+                    </div>
+                </div>
+
+                <div id="containerCampiVisuali" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Nome notifica (Uso interno)</label>
+                            <input type="text" id="notifNome" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Immagine URL (Facoltativa)</label>
+                            <input type="text" id="notifImmagine" oninput="aggiornaAnteprima()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm" placeholder="https://link-immagine.jpg">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Titolo Notifica (IT)</label>
+                            <input type="text" id="notifTitolo" oninput="aggiornaAnteprima()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Testo Notifica (IT)</label>
+                            <textarea id="notifCorpo" oninput="aggiornaAnteprima(); autoResize(this)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm min-h-[40px] resize-y transition-all" placeholder="Inserisci il testo della notifica..."></textarea>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-xs text-slate-400 mb-2 font-semibold">4. Campi Dati Personalizzati (FCM Payload)</label>
+                            <button onclick="aggiungiRigaCustom('','')" class="text-xs text-amber-400 hover:underline">+ Aggiungi Campo</button>
+                        </div>
+                        <div id="customFieldsContainer" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div id="containerCampiJson" class="space-y-2 hidden">
+                    <label class="block text-xs text-slate-400 mb-1 font-semibold">Payload Tradotto Completo (JSON)</label>
+                    <textarea id="notifJsonPayload" oninput="autoResize(this)" placeholder='{"it":{"title":"...","body":"...","custom_fields":{}}}' class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 font-mono text-xs text-emerald-400 min-h-[260px] focus:outline-amber-400 focus:border-amber-400 transition-all"></textarea>
+                    <p class="text-[11px] text-slate-400">💡 Puoi incollare o modificare direttamente l&apos;oggetto JSON delle traduzioni. Al salvataggio o all&apos;invio di test, Gemini tradurrà solo le lingue spuntate in alto che risultano assenti o vuote nel testo sopra.</p>
+                </div>
+
+                <div class="bg-slate-900 p-4 rounded-lg border border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Quando inviare</label>
+                        <select id="notifPianificaTipo" onchange="switchPianificazione()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm">
+                            <option value="now">Invia Ora (Subito)</option>
+                            <option value="later">Pianifica Data/Ora</option>
+                        </select>
+                    </div>
+                    <div id="dataOraContainer" class="hidden">
+                        <label class="block text-xs text-slate-400 mb-1">Seleziona Data e Ora</label>
+                        <input type="datetime-local" id="notifDataOra" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-sm text-slate-200">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-2">
+                    <button onclick="apriPopupTest()" class="border border-slate-600 hover:bg-slate-700 text-slate-200 px-4 py-2 rounded-lg text-sm transition">Invia un messaggio di prova</button>
+                    <button id="btnSalvaPrincipale" onclick="elaboraESalvaFlusso()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-2 rounded-lg text-sm shadow transition">Pianifica / Salva Notifica</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            <h2 class="text-base font-semibold text-slate-400">📱 Preview Anteprima</h2>
+            <div class="preview-phone flex flex-col justify-between border border-slate-700 relative overflow-hidden">
+                <div class="flex justify-between items-start">
+                    <div class="flex items-center gap-2">
+                        <div class="w-5 h-5 bg-amber-400 rounded flex items-center justify-center text-[10px] text-slate-950 font-bold">App</div>
+                        <div>
+                            <div id="prevTitolo" class="text-xs font-bold truncate max-w-[180px]">Titolo della notifica</div>
+                            <div id="prevCorpo" class="text-[11px] text-slate-300 mt-0.5 line-clamp-2">Testo descrittivo del corpo.</div>
+                        </div>
+                    </div>
+                    <div id="prevImmagineBox" class="w-12 h-12 bg-slate-800 rounded hidden overflow-hidden border border-slate-700">
+                        <img id="prevImmagineSrc" src="" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div class="text-[9px] text-slate-500 text-right">Adessen • Multi-Preview</div>
+            </div>
+        </div>
+    </main>
+
+    <section class="max-w-7xl mx-auto p-6">
+        <div class="bg-slate-800 rounded-xl border border-slate-700 p-5">
+            <h2 class="text-base font-semibold text-slate-200 mb-4">📋 Elenco e Registro Notifiche</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm text-slate-300">
+                    <thead class="text-xs uppercase bg-slate-900 text-slate-400 border-b border-slate-700">
+                        <tr>
+                            <th class="p-3">Contenuto Notifica (Italiano)</th>
+                            <th class="p-3">Target Dispositivi</th>
+                            <th class="p-3">Topic</th>
+                            <th class="p-3">Lingue Target</th>
+                            <th class="p-3">Pianificazione</th>
+                            <th class="p-3">Stato</th>
+                            <th class="p-3 text-right">Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabellaCorpo"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div id="popupTest" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 hidden">
+        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 max-w-md w-full shadow-2xl space-y-4">
+            <h3 class="text-base font-bold text-slate-200">Invia un messaggio di prova</h3>
+            
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Seleziona Account / Piattaforma del Test</label>
+                <select id="popupPiattaformaSelezionata" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-amber-400 font-semibold">
+                    <option value="ios">🍏 Apple iOS Account Project</option>
+                    <option value="android">🤖 Google Android Account Project</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">FCM Registration Token del dispositivo di test</label>
+                <input type="text" id="popupTokenInput" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-200" placeholder="Incolla il token generato dall'app...">
+            </div>
+            
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Seleziona Lingua per la simulazione</label>
+                <select id="popupLinguaSelezionata" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs"></select>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="chiudiPopupTest()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-semibold">Annulla</button>
+                <button onclick="eseguiInviaTestPopup()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg text-xs shadow">Spara Test</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const campiPredefiniti = ['android_channel', 'image', 'body', 'title', 'amount', 'url'];
+        let traduzioniTemporaneeAI = null;
+        let cacheNotifiche = [];
+        let idInModifica = null;
+        
+        let localPayloadTradotto = {}; 
+        let activeTab = 'visual';      
+
+        window.onload = function() {
+            console.log('🖥️ [Dashboard] Applicazione avviata. Inizializzazione interfacce e campi custom...');
+            resetFormCampiCustom();
+            caricaStoricoNotifiche();
+        };
+
+        function resetFormCampiCustom() {
+            const container = document.getElementById('customFieldsContainer');
+            container.innerHTML = "";
+            campiPredefiniti.forEach(k => aggiungiRigaCustom(k, k === 'amount' ? '2' : ''));
+        }
+
+        function aggiungiRigaCustom(key = '', val = '') {
+            const container = document.getElementById('customFieldsContainer');
+            const div = document.createElement('div');
+            div.className = "flex gap-2 items-center custom-field-row";
+            div.innerHTML = `
+                <input type="text" placeholder="Chiave" value="${key}" class="cf-key w-1/3 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs">
+                <input type="text" placeholder="Valore" value="${val}" class="cf-value w-2/3 bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs">
+                <button onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-400 font-bold text-xs px-1">✕</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function aggiornaAnteprima() {
+            const t = document.getElementById('notifTitolo').value || 'Titolo della notifica';
+            const b = document.getElementById('notifCorpo').value || 'Testo descrittivo del corpo.';
+            const img = document.getElementById('notifImmagine').value;
+
+            document.getElementById('prevTitolo').innerText = t;
+            document.getElementById('prevCorpo').innerText = b;
+
+            const imgBox = document.getElementById('prevImmagineBox');
+            if(img) {
+                document.getElementById('prevImmagineSrc').src = img;
+                imgBox.classList.remove('hidden');
+            } else {
+                imgBox.classList.add('hidden');
+            }
+        }
+
+        function switchPianificazione() {
+            const v = document.getElementById('notifPianificaTipo').value;
+            document.getElementById('dataOraContainer').classList.toggle('hidden', v === 'now');
+        }
+
+        /**
+         * Sincronizza i dati inseriti nei campi visuali (input di testo e custom fields)
+         * all'interno del dizionario delle lingue centralizzato `localPayloadTradotto`
+         */
+        function aggiornaPayloadDaVisuale() {
+            const titolo = document.getElementById('notifTitolo').value;
+            const corpo = document.getElementById('notifCorpo').value;
+            const campiCustomVisual = estraiCampiCustomDati(); 
+            const lingue = Array.from(document.querySelectorAll('.lang-check:checked')).map(c => c.value);
+
+            if (!localPayloadTradotto) localPayloadTradotto = {};
+            const linguaBase = lingue.includes('it') ? 'it' : (lingue[0] || 'it');
+
+            // Assegniamo i dati compilati a schermo alla lingua primaria
+            localPayloadTradotto[linguaBase] = {
+                title: titolo,
+                body: corpo,
+                custom_fields: { ...campiCustomVisual }
+            };
+
+            // Inizializziamo la struttura per le altre lingue target spuntate
+            lingue.forEach(lang => {
+                if (lang === linguaBase) return;
+
+                if (!localPayloadTradotto[lang]) {
+                    localPayloadTradotto[lang] = {
+                        title: "",
+                        body: "",
+                        custom_fields: { ...campiCustomVisual } 
+                    };
+                } else {
+                    if (!localPayloadTradotto[lang].custom_fields) {
+                        localPayloadTradotto[lang].custom_fields = { ...campiCustomVisual };
+                    } else {
+                        // Sincronizziamo i custom fields mantenendo i valori customizzati già tradotti se esistenti
+                        const campiCustomAggiornati = {};
+                        Object.keys(campiCustomVisual).forEach(key => {
+                            if (localPayloadTradotto[lang].custom_fields.hasOwnProperty(key)) {
+                                campiCustomAggiornati[key] = localPayloadTradotto[lang].custom_fields[key];
+                            } else {
+                                campiCustomAggiornati[key] = campiCustomVisual[key];
+                            }
+                        });
+                        localPayloadTradotto[lang].custom_fields = campiCustomAggiornati;
+                    }
+                }
+            });
+
+            // Rimuoviamo dal payload le lingue che sono state rimosse dalle spunte a schermo
+            Object.keys(localPayloadTradotto).forEach(lang => {
+                if (!lingue.includes(lang)) {
+                    delete localPayloadTradotto[lang];
+                }
+            });
+        }
+
+        /**
+         * Gestisce la transizione dell'interfaccia utente tra i pannelli Visuale e JSON Avanzato
+         */
+        function switchFormTab(mode) {
+            if (mode === activeTab) return;
+            console.log(`🖥️ [Dashboard] Cambio visualizzazione form richiesto: da "${activeTab.toUpperCase()}" a "${mode.toUpperCase()}"`);
+
+            if (mode === 'json') {
+                aggiornaPayloadDaVisuale();
+                document.getElementById('notifJsonPayload').value = JSON.stringify(localPayloadTradotto, null, 4);
+                
+                activeTab = 'json';
+                document.getElementById('containerCampiVisuali').classList.add('hidden');
+                document.getElementById('containerCampiJson').classList.remove('hidden');
+                document.getElementById('tabVisuale').className = "px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition";
+                document.getElementById('tabJson').className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition";
+                
+                setTimeout(() => { autoResize(document.getElementById('notifJsonPayload')); }, 40);
+            } else if (mode === 'visual') {
+                const jsonStr = document.getElementById('notifJsonPayload').value.trim();
+                try {
+                    const parsed = jsonStr ? JSON.parse(jsonStr) : {};
+                    localPayloadTradotto = parsed;
+
+                    const chiaviJson = Object.keys(localPayloadTradotto);
+                    if (chiaviJson.length > 0) {
+                        const langRef = chiaviJson.includes('it') ? 'it' : chiaviJson[0];
+                        const dataRef = localPayloadTradotto[langRef];
+
+                        if (dataRef) {
+                            document.getElementById('notifTitolo').value = dataRef.title || '';
+                            document.getElementById('notifCorpo').value = dataRef.body || '';
+
+                            document.querySelectorAll('.lang-check').forEach(cb => {
+                                cb.checked = chiaviJson.includes(cb.value);
+                            });
+
+                            if (dataRef.custom_fields) {
+                                const container = document.getElementById('customFieldsContainer');
+                                container.innerHTML = "";
+                                Object.entries(dataRef.custom_fields).forEach(([k, v]) => aggiungiRigaCustom(k, v));
+                            }
+                        }
+                    }
+
+                    activeTab = 'visual';
+                    document.getElementById('containerCampiVisuali').classList.remove('hidden');
+                    document.getElementById('containerCampiJson').classList.add('hidden');
+                    document.getElementById('tabVisuale').className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition";
+                    document.getElementById('tabJson').className = "px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition";
+                    aggiornaAnteprima();
+                    autoResize(document.getElementById('notifCorpo'));
+                } catch (e) {
+                    console.error("🖥️ [Dashboard] ❌ Impossibile caricare la modalità visuale. Struttura JSON corrotta o invalida:", e.message);
+                    alert("⚠️ Impossibile tornare alla modalità visuale: errore di sintassi o JSON malformato.\nControlla la formattazione!");
+                }
+            }
+        }
+
+        /**
+         * Interroga l'API di Gemini per ottenere varianti creative basate sull'idea scritta
+         */
+        async function generaVariantiAI() {
+            const idea = document.getElementById('aiIdea').value;
+            if(!idea) return alert("Inserisci un'idea!");
+            
+            console.log(`🖥️ [Dashboard] Richiesta varianti a Gemini per l'idea: "${idea.substring(0, 30)}..."`);
+            
+            const btnAI = document.querySelector("button[onclick='generaVariantiAI()']");
+            btnAI.disabled = true;
+            btnAI.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const box = document.getElementById('aiSuggestionsBox');
+            box.innerHTML = "<p class='text-xs text-amber-400 animate-pulse'>Gemini sta scrivendo...</p>";
+            box.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/ai/suggest', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ idea })
+                });
+                const varianti = await res.json();
+                
+                console.log(`🖥️ [Dashboard] ✅ Ricevute ${varianti.length} opzioni di testo da Gemini AI.`);
+                box.innerHTML = "";
+                
+                varianti.forEach(v => {
+                    const d = document.createElement('div');
+                    d.className = "bg-slate-900 border border-slate-700 p-2.5 rounded-lg text-xs hover:border-amber-400 cursor-pointer transition";
+                    d.onclick = () => {
+                        document.getElementById('notifTitolo').value = v.titolo;
+                        document.getElementById('notifCorpo').value = v.corpo;
+                        autoResize(document.getElementById('notifCorpo'));
+                        aggiornaAnteprima();
+                        if (activeTab === 'json') {
+                            aggiornaPayloadDaVisuale();
+                            document.getElementById('notifJsonPayload').value = JSON.stringify(localPayloadTradotto, null, 4);
+                        }
+                    };
+                    d.innerHTML = `<strong>${v.titolo}</strong><p class="text-slate-400 mt-0.5">${v.corpo}</p>`;
+                    box.appendChild(d);
+                });
+            } catch(err) {
+                console.error("🖥️ [Dashboard] ❌ Connessione fallita con l'endpoint di suggerimento AI:", err.message);
+                box.innerHTML = "<p class='text-xs text-rose-400'>❌ Errore durante la generazione delle varianti.</p>";
+            } finally {
+                btnAI.disabled = false;
+                btnAI.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function estraiCampiCustomDati() {
+            const obj = {};
+            document.querySelectorAll('.custom-field-row').forEach(row => {
+                const k = row.querySelector('.cf-key').value.trim();
+                const v = row.querySelector('.cf-value').value.trim();
+                if(k) obj[k] = v;
+            });
+            return obj;
+        }
+
+        /**
+         * Esegue la validazione dei moduli, richiede le traduzioni a Gemini se mancano lingue
+         * e inoltra il payload definitivo al backend per il salvataggio o l'invio immediato
+         */
+        async function elaboraESalvaFlusso() {
+            const topicPrefix = document.getElementById('notifTopicPrefix').value.trim();
+            const pianificaTipo = document.getElementById('notifPianificaTipo').value;
+            const dataOra = document.getElementById('notifDataOra').value;
+
+            const piattaforme = [];
+            document.querySelectorAll('.platform-check:checked').forEach(c => piattaforme.push(c.value));
+            if(piattaforme.length === 0) return alert("⚠️ Devi selezionare almeno una piattaforma target!");
+            if (pianificaTipo === 'later' && !dataOra) return alert("⚠️ Inserisci data e ora!");
+
+            const lingue = [];
+            document.querySelectorAll('.lang-check:checked').forEach(c => lingue.push(c.value));
+            if(lingue.length === 0) return alert("⚠️ Seleziona almeno una lingua target!");
+
+            if (activeTab === 'json') {
+                try {
+                    localPayloadTradotto = JSON.parse(document.getElementById('notifJsonPayload').value || '{}');
+                } catch(e) {
+                    return alert("❌ Errore: Il JSON attuale contiene errori di sintassi. Correggilo prima di salvare!");
+                }
+            } else {
+                aggiornaPayloadDaVisuale();
+            }
+
+            const titolo = document.getElementById('notifTitolo').value;
+            const corpo = document.getElementById('notifCorpo').value;
+            if(!titolo || !corpo || !topicPrefix) return alert("Compila Titolo, Corpo e Prefisso Topic!");
+
+            console.log(`🖥️ [Dashboard] Avvio convalida e sottomissione. Piattaforme target: [${piattaforme.join(', ')}]`);
+
+            const btnSalva = document.getElementById('btnSalvaPrincipale');
+            const testoOriginale = btnSalva.innerText;
+            btnSalva.disabled = true;
+            btnSalva.innerText = "⏳ Elaborazione in corso...";
+            btnSalva.classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                const campiCustom = estraiCampiCustomDati();
+                let payload_tradotto = {};
+
+                // Troviamo le lingue selezionate dall'utente che non sono ancora state tradotte o compilate nel JSON
+                const lingueMancanti = lingue.filter(lang => 
+                    !localPayloadTradotto[lang] || 
+                    !localPayloadTradotto[lang].title || 
+                    localPayloadTradotto[lang].title.trim() === "" ||
+                    !localPayloadTradotto[lang].body || 
+                    localPayloadTradotto[lang].body.trim() === ""
+                );
+
+                if (lingueMancanti.length === 0) {
+                    console.log("🖥️ [Dashboard] Struttura localizzata completa. Traduzione automatica omessa.");
+                    lingue.forEach(lang => {
+                        payload_tradotto[lang] = localPayloadTradotto[lang];
+                    });
+                } else {
+                    console.log(`🖥️ [Dashboard] Rilevato bisogno di traduzione per ${lingueMancanti.length} lingue: [${lingueMancanti.join(', ')}]. Contatto il server...`);
+                    
+                    const resTrans = await fetch('/api/ai/translate', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ titolo, corpo, lingue: lingueMancanti, campiCustom })
+                    });
+                    if (!resTrans.ok) {
+                        const errData = await resTrans.json();
+                        throw new Error(errData.error || "Il server di traduzione AI ha risposto con un errore.");
+                    }
+                    
+                    const nuoveTraduzioni = await resTrans.json();
+                    const linguaBase = lingue.includes('it') ? 'it' : (lingue[0] || 'it');
+                    
+                    // Uniamo i nuovi risultati forniti dall'AI all'interno dell'oggetto complessivo
+                    Object.entries(nuoveTraduzioni).forEach(([lang, data]) => {
+                        if (!localPayloadTradotto[lang]) {
+                            localPayloadTradotto[lang] = { title: "", body: "", custom_fields: {} };
+                        }
+
+                        if (!localPayloadTradotto[lang].title || localPayloadTradotto[lang].title.trim() === "") {
+                            localPayloadTradotto[lang].title = data.title || "";
+                        }
+                        if (!localPayloadTradotto[lang].body || localPayloadTradotto[lang].body.trim() === "") {
+                            localPayloadTradotto[lang].body = data.body || "";
+                        }
+
+                        if (data.custom_fields) {
+                            if (!localPayloadTradotto[lang].custom_fields) {
+                                localPayloadTradotto[lang].custom_fields = {};
+                            }
+                            Object.keys(data.custom_fields).forEach(key => {
+                                const valoreAttuale = localPayloadTradotto[lang].custom_fields[key];
+                                const valoreBase = localPayloadTradotto[linguaBase]?.custom_fields?.[key] || "";
+
+                                if (valoreAttuale === undefined || valoreAttuale === null || valoreAttuale.toString().trim() === "" || valoreAttuale === valoreBase) {
+                                    localPayloadTradotto[lang].custom_fields[key] = data.custom_fields[key];
+                                }
+                            });
+                        }
+                    });
+
+                    lingue.forEach(lang => {
+                        payload_tradotto[lang] = localPayloadTradotto[lang];
+                    });
+                }
+
+                // Costruiamo la struttura dati standard da inviare alle API REST del backend
+                const payloadFinale = {
+                    nome: document.getElementById('notifNome').value,
+                    topic_prefix: topicPrefix,
+                    idea_originale: document.getElementById('aiIdea').value,
+                    titolo_base: titolo,
+                    corpo_base: corpo,
+                    immagine_url: document.getElementById('notifImmagine').value,
+                    lingue_scelte: lingue,
+                    piattaforme: piattaforme,
+                    payload_tradotto: payload_tradotto,
+                    dati_personalizzati: campiCustom,
+                    data_invio: pianificaTipo === 'now' ? 'now' : dataOra
+                };
+
+                const url = idInModifica ? `/api/notifications/${idInModifica}` : '/api/notifications';
+                const metodo = idInModifica ? 'PUT' : 'POST';
+
+                console.log(`🖥️ [Dashboard] Invio payload finale tramite richiesta HTTP ${metodo} verso ${url}`);
+
+                const resSave = await fetch(url, {
+                    method: metodo,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payloadFinale)
+                });
+                
+                if(resSave.ok) {
+                    console.log('🖥️ [Dashboard] ✅ Transazione conclusa ed elaborata con successo.');
+                    alert("✅ Operazione eseguita con successo!");
+                    resetFormStato();
+                    caricaStoricoNotifiche();
+                } else {
+                    const err = await resSave.json();
+                    console.error('🖥️ [Dashboard] ❌ Il server ha rifiutato i dati inviati:', err.error);
+                    alert("❌ Errore: " + err.error);
+                }
+            } catch (fcmError) {
+                console.error("🖥️ [Dashboard] ❌ Errore di rete imprevisto durante il salvataggio:", fcmError.message);
+                alert("❌ Errore di rete: " + fcmError.message);
+            } finally {
+                btnSalva.disabled = false;
+                btnSalva.innerText = testoOriginale;
+                btnSalva.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function formattaData(stringaData) {
+            if (!stringaData) return '---';
+            if (stringaData === 'now') return 'Immediata (Storica)';
+            const d = new Date(stringaData);
+            if (isNaN(d.getTime())) return stringaData; 
+            return d.toLocaleString('it-IT', {
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function autoResize(textarea) {
+            if (!textarea) return;
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+        
+        /**
+         * Interroga il DB tramite API per ricaricare la tabella riassuntiva a schermo
+         */
+        async function caricaStoricoNotifiche() {
+            try {
+                const res = await fetch('/api/notifications');
+                cacheNotifiche = await res.json();
+                console.log(`🖥️ [Dashboard] Storico caricato da DB. Trovati ${cacheNotifiche.length} record.`);
+                
+                const tbody = document.getElementById('tabellaCorpo');
+                tbody.innerHTML = "";
+
+                cacheNotifiche.forEach(n => {
+                    const tr = document.createElement('tr');
+                    tr.className = "border-b border-slate-700 bg-slate-800/40 hover:bg-slate-800 text-xs";
+                    
+                    let badgeStato = `<span class="bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded">Programmata</span>`;
+                    if(n.stato === 'inviata') badgeStato = `<span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">Inviata</span>`;
+                    if(n.stato === 'fallita') badgeStato = `<span class="bg-rose-500/20 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded">Fallita</span>`;
+                    if(n.stato === 'scaduta') badgeStato = `<span class="bg-slate-600/30 text-slate-400 border border-slate-600/30 px-2 py-0.5 rounded">Scaduta</span>`;
+
+                    let stringaPiattaforme = '';
+                    if(n.piattaforme.includes('ios')) stringaPiattaforme += '🍏 iOS ';
+                    if(n.piattaforme.includes('android')) stringaPiattaforme += '🤖 Android';
+
+                    let colonnaPianificazione = "";
+                    if (n.tipologia_invio === 'immediata') {
+                        colonnaPianificazione = `<span class="inline-flex items-center gap-1 text-amber-400 font-medium">⚡ Immediata</span> <span class="text-xs text-slate-400">(${formattaData(n.data_invio)})</span>`;
+                    } else {
+                        colonnaPianificazione = `<span class="text-slate-300">📅 ${formattaData(n.data_invio)}</span>`;
+                    }
+
+                    let pulsanteModifica = '';
+                    if(n.stato === 'programmata') {
+                        pulsanteModifica = `<button onclick="attivaModifica(${n.id})" class="text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 px-2 py-1 rounded font-semibold transition">Modifica</button>`;
+                    }
+
+                    tr.innerHTML = `
+                        <td class="p-3">
+                            <div class="font-bold text-slate-200 text-sm">${n.nome}</div>
+                            <div class="text-amber-400 font-semibold mt-1">🔹 T: ${n.titolo_base}</div>
+                            <div class="text-slate-400 mt-0.5">📄 C: ${n.corpo_base}</div>
+                        </td>
+                        <td class="p-3 font-medium text-slate-200">${stringaPiattaforme}</td>
+                        <td class="p-3 font-medium text-slate-200">${n.topic_prefix}</td>
+                        <td class="p-3 text-xs uppercase font-mono text-slate-400">${n.lingue_scelte.join(', ')}</td>
+                        <td class="p-3">${colonnaPianificazione}</td>
+                        <td class="p-3">${badgeStato}</td>
+                        <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                            <button onclick="duplicaNotifica(${n.id})" class="text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-2 py-1 rounded font-semibold transition">Duplica</button>
+                            ${pulsanteModifica}
+                            <button onclick="eliminaNotifica(${n.id})" class="text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 px-2 py-1 rounded font-semibold transition">Elimina</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                console.error("🖥️ [Dashboard] ❌ Impossibile caricare il registro storico dal server:", err.message);
+            }
+        }
+
+        function attivaModifica(id) {
+            console.log(`🖥️ [Dashboard] Caricamento in corso dei dati nel form della notifica ID: ${id}`);
+            const n = cacheNotifiche.find(item => item.id === id);
+            if(!n) return;
+            idInModifica = id;
+            document.getElementById('formTitoloStato').innerText = `✏️ Modifica Notifica (ID: ${id})`;
+            document.getElementById('btnAnnullaModifica').classList.remove('hidden');
+            document.getElementById('btnSalvaPrincipale').innerText = "Salva Modifiche";
+            document.getElementById('btnSalvaPrincipale').className = "bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 py-2 rounded-lg text-sm shadow transition";
+            caricaDatiNelForm(n);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function duplicaNotifica(id) {
+            console.log(`🖥️ [Dashboard] Duplicazione e clonazione del record ID: ${id}`);
+            const n = cacheNotifiche.find(item => item.id === id);
+            if(!n) return;
+            resetFormStato();
+            caricaDatiNelForm(n);
+            document.getElementById('notifNome').value = `${n.nome} (Copia)`;
+            alert("✨ Dati clonati!");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function caricaDatiNelForm(n) {
+            document.getElementById('notifNome').value = n.nome;
+            document.getElementById('notifTopicPrefix').value = n.topic_prefix || 'BigDays';
+            document.getElementById('aiIdea').value = n.idea_originale || '';
+            document.getElementById('notifTitolo').value = n.titolo_base;
+            document.getElementById('notifCorpo').value = n.corpo_base;
+            document.getElementById('notifImmagine').value = n.immagine_url || '';
+
+            localPayloadTradotto = n.payload_tradotto || {};
+            if (activeTab === 'json') {
+                document.getElementById('notifJsonPayload').value = JSON.stringify(localPayloadTradotto, null, 4);
+                autoResize(document.getElementById('notifJsonPayload'));
+            }
+
+            if (n.tipologia_invio === 'immediata' || n.data_invio === 'now') {
+                document.getElementById('notifPianificaTipo').value = 'now';
+                document.getElementById('notifDataOra').value = '';
+            } else {
+                document.getElementById('notifPianificaTipo').value = 'later';
+                document.getElementById('notifDataOra').value = n.data_invio;
+            }
+
+            document.querySelectorAll('.platform-check').forEach(cb => {
+                cb.checked = n.piattaforme.includes(cb.value);
+            });
+
+            document.querySelectorAll('.lang-check').forEach(cb => {
+                cb.checked = n.lingue_scelte.includes(cb.value);
+            });
+
+            const container = document.getElementById('customFieldsContainer');
+            container.innerHTML = "";
+            Object.entries(n.dati_personalizzati).forEach(([k, v]) => aggiungiRigaCustom(k, v));
+
+            switchPianificazione(); 
+            aggiornaAnteprima();    
+            autoResize(document.getElementById('aiIdea'));
+            autoResize(document.getElementById('notifCorpo'));
+        }
+
+        function resetFormStato() {
+            idInModifica = null;
+            localPayloadTradotto = {}; 
+            
+            document.getElementById('formTitoloStato').innerText = "📦 Nuova Notifica Multi-Piattaforma";
+            document.getElementById('btnAnnullaModifica').classList.add('hidden');
+            document.getElementById('btnSalvaPrincipale').innerText = "Pianifica / Salva Notifica";
+            document.getElementById('btnSalvaPrincipale').className = "bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold px-6 py-2 rounded-lg text-sm shadow transition";
+            
+            document.getElementById('notifNome').value = '';
+            document.getElementById('aiIdea').value = '';
+            document.getElementById('notifTitolo').value = '';
+            document.getElementById('notifCorpo').value = '';
+            document.getElementById('notifImmagine').value = '';
+            document.getElementById('notifPianificaTipo').value = 'now';
+            document.getElementById('notifDataOra').value = '';
+            
+            document.querySelectorAll('.platform-check').forEach(cb => cb.checked = true);
+            document.querySelectorAll('.lang-check').forEach(cb => cb.checked = true);
+            document.getElementById('aiSuggestionsBox').classList.add('hidden');
+            
+            if (activeTab === 'json') {
+                document.getElementById('notifJsonPayload').value = '';
+            }
+            
+            activeTab = 'visual';
+            document.getElementById('containerCampiVisuali').classList.remove('hidden');
+            document.getElementById('containerCampiJson').classList.add('hidden');
+            document.getElementById('tabVisuale').className = "px-3 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition";
+            document.getElementById('tabJson').className = "px-3 py-1 rounded-md text-slate-400 hover:text-slate-200 transition";
+
+            resetFormCampiCustom();
+            switchPianificazione();
+            aggiornaAnteprima();
+            autoResize(document.getElementById('aiIdea'));
+            autoResize(document.getElementById('notifCorpo'));
+        }
+
+        async function eliminaNotifica(id) {
+            if(confirm("Eliminare questa notifica?")) {
+                console.log(`🖥️ [Dashboard] Richiesta cancellazione permanente del record ID: ${id}`);
+                await fetch(`/api/notifications/${id}`, { method: 'DELETE' });
+                if(idInModifica === id) resetFormStato();
+                caricaStoricoNotifiche();
+            }
+        }
+
+        /**
+         * Apre il pannello modale per avviare un invio immediato di test (Single Token)
+         * e pre-compila/traduce istantaneamente i testi se necessario
+         */
+        async function apriPopupTest() {
+            const titolo = document.getElementById('notifTitolo').value;
+            const corpo = document.getElementById('notifCorpo').value;
+            if(!titolo || !corpo) return alert("Inserisci titolo e corpo!");
+
+            const lingue = [];
+            document.querySelectorAll('.lang-check:checked').forEach(c => lingue.push(c.value));
+            if(lingue.length === 0) return alert("⚠️ Seleziona almeno una lingua per abilitare il test!");
+
+            console.log("🖥️ [Dashboard] Preparazione traduzioni per l'apertura della modale di test...");
+            const campiCustom = estraiCampiCustomDati();
+
+            if (activeTab === 'json') {
+                try {
+                    localPayloadTradotto = JSON.parse(document.getElementById('notifJsonPayload').value || '{}');
+                } catch(e) {
+                    return alert("❌ Errore: Il JSON attuale contiene errori di sintassi. Impossibile avviare il test!");
+                }
+            } else {
+                aggiornaPayloadDaVisuale();
+            }
+
+            const lingueMancanti = lingue.filter(lang => 
+                !localPayloadTradotto[lang] || 
+                !localPayloadTradotto[lang].title || 
+                localPayloadTradotto[lang].title.trim() === "" ||
+                !localPayloadTradotto[lang].body || 
+                localPayloadTradotto[lang].body.trim() === ""
+            );
+            traduzioniTemporaneeAI = {};
+
+            if (lingueMancanti.length === 0) {
+                lingue.forEach(lang => {
+                    traduzioniTemporaneeAI[lang] = localPayloadTradotto[lang];
+                });
+            } else {
+                console.log(`🖥️ [Dashboard] Traduzione in corso al volo delle lingue mancanti per il test: [${lingueMancanti.join(', ')}]`);
+                const res = await fetch('/api/ai/translate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ titolo, corpo, lingue: lingueMancanti, campiCustom })
+                });
+                if (!res.ok) {
+                    const errData = await res.json();
+                    return alert("⚠️ Errore nella traduzione del test: " + (errData.error || "Errore AI"));
+                }
+                
+                const nuoveTraduzioni = await res.json();
+                const linguaBase = lingue.includes('it') ? 'it' : (lingue[0] || 'it');
+                
+                Object.entries(nuoveTraduzioni).forEach(([lang, data]) => {
+                    if (!localPayloadTradotto[lang]) {
+                        localPayloadTradotto[lang] = { title: "", body: "", custom_fields: {} };
+                    }
+
+                    if (!localPayloadTradotto[lang].title || localPayloadTradotto[lang].title.trim() === "") {
+                        localPayloadTradotto[lang].title = data.title || "";
+                    }
+                    if (!localPayloadTradotto[lang].body || localPayloadTradotto[lang].body.trim() === "") {
+                        localPayloadTradotto[lang].body = data.body || "";
+                    }
+
+                    if (data.custom_fields) {
+                        if (!localPayloadTradotto[lang].custom_fields) {
+                            localPayloadTradotto[lang].custom_fields = {};
+                        }
+                        Object.keys(data.custom_fields).forEach(key => {
+                            const valoreAttuale = localPayloadTradotto[lang].custom_fields[key];
+                            const valoreBase = localPayloadTradotto[linguaBase]?.custom_fields?.[key] || "";
+
+                            if (valoreAttuale === undefined || valoreAttuale === null || valoreAttuale.toString().trim() === "" || valoreAttuale === valoreBase) {
+                                localPayloadTradotto[lang].custom_fields[key] = data.custom_fields[key];
+                            }
+                        });
+                    }
+                });
+
+                lingue.forEach(lang => {
+                    traduzioniTemporaneeAI[lang] = localPayloadTradotto[lang];
+                });
+            }
+
+            const select = document.getElementById('popupLinguaSelezionata');
+            select.innerHTML = "";
+            Object.keys(traduzioniTemporaneeAI).forEach(lang => {
+                select.innerHTML += `<option value="${lang}">${lang.toUpperCase()}</option>`;
+            });
+
+            document.getElementById('popupTokenInput').value = localStorage.getItem('last_fcm_token') || '';
+            document.getElementById('popupTest').classList.remove('hidden');
+        }        
+
+        function chiudiPopupTest() { document.getElementById('popupTest').classList.add('hidden'); }
+
+        /**
+         * Spara la notifica push di prova ad un singolo dispositivo reale
+         */
+        async function eseguiInviaTestPopup() {
+            const token = document.getElementById('popupTokenInput').value;
+            const lang = document.getElementById('popupLinguaSelezionata').value;
+            const piattaforma = document.getElementById('popupPiattaformaSelezionata').value;
+            if(!token) return alert("Inserisci un FCM Token!");
+
+            // Salviamo il token nel localStorage del browser per non doverlo reinserire ad ogni test
+            localStorage.setItem('last_fcm_token', token);
+
+            console.log(`🖥️ [Dashboard] Sparo notifica push di prova. Piattaforma: "${piattaforma.toUpperCase()}" | Lingua simulata: "${lang.toUpperCase()}"`);
+
+            const btnTest = document.querySelector("button[onclick='eseguiInviaTestPopup()']");
+            const testoOriginaleTest = btnTest.innerText;
+            btnTest.disabled = true;
+            btnTest.innerText = "🚀 Invio test...";
+            btnTest.classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                const res = await fetch('/api/test-send', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        payloadLingua: traduzioniTemporaneeAI[lang],
+                        token: token,
+                        immagineUrl: document.getElementById('notifImmagine').value,
+                        piattaforma: piattaforma
+                    })
+                });
+                const data = await res.json();
+                if(data.success) {
+                    console.log(`🖥️ [Dashboard] ✅ Notifica push inoltrata ed accettata dall'endpoint FCM con successo.`);
+                    alert(`Notifica di test inviata con successo su account ${piattaforma.toUpperCase()}!`);
+                    chiudiPopupTest();
+                } else {
+                    console.error("🖥️ [Dashboard] ❌ Fallimento inoltro test restituito dal server:", data.error);
+                    alert("Errore nell'invio del test: " + data.error);
+                }
+            } catch(err) {
+                console.error("🖥️ [Dashboard] ❌ Eccezione o errore di rete durante la chiamata all'endpoint di test:", err.message);
+                alert("Errore di connessione: " + err.message);
+            } finally {
+                btnTest.disabled = false;
+                btnTest.innerText = testoOriginaleTest;
+                btnTest.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+    </script>
+</body>
+</html>
